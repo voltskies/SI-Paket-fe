@@ -77,10 +77,37 @@ class _PelangganMainScreenState extends State<PelangganMainScreen> {
     for (final item in _paketSaya) {
       if (item is! Map) continue;
       final paket = Map<String, dynamic>.from(item);
-      final nomorResi = (paket['noResi'] ?? paket['no_resi'] ?? '').toString();
+      final nomorResi =
+          (paket['noResi'] ??
+                  paket['no_resi'] ??
+                  paket['nomorResi'] ??
+                  paket['nomor_resi'] ??
+                  '')
+              .toString();
       if (nomorResi == resi) return paket;
     }
     return null;
+  }
+
+  String _alamatTujuanTracking(
+    Map<String, dynamic> tracking,
+    Map<String, dynamic>? paketAkun,
+  ) {
+    for (final paket in [tracking, paketAkun]) {
+      if (paket == null) continue;
+      for (final key in [
+        'alamatTujuan',
+        'alamat_tujuan',
+        'alamatPenerima',
+        'alamat_penerima',
+      ]) {
+        final alamat = paket[key]?.toString().trim();
+        if (alamat != null && alamat.isNotEmpty && alamat != '-') {
+          return alamat;
+        }
+      }
+    }
+    return '-';
   }
 
   String _statusPaket(Map<String, dynamic> paket) {
@@ -424,7 +451,7 @@ class _PelangganMainScreenState extends State<PelangganMainScreen> {
                         ),
                       ),
                       Text(
-                        'Alamat Tujuan: ${_trackingDetail!['alamatTujuan'] ?? _trackingDetail!['alamat_tujuan'] ?? paketTrackingAkun?['alamatTujuan'] ?? paketTrackingAkun?['alamat_tujuan'] ?? '-'}',
+                        'Alamat Tujuan: ${_alamatTujuanTracking(_trackingDetail!, paketTrackingAkun)}',
                         style: const TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,
