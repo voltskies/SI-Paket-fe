@@ -30,6 +30,14 @@ class _AdminKurirScreenState extends State<AdminKurirScreen> {
     return resi == null || resi.isEmpty ? null : resi;
   }
 
+  bool _isPaketSelesai(Map<String, dynamic> paket) {
+    final status = (paket['statusTerkini'] ?? paket['status_terkini'] ?? '')
+        .toString()
+        .trim()
+        .toLowerCase();
+    return status.contains('selesai');
+  }
+
   int? _idKurir(Map<String, dynamic> kurir) {
     return int.tryParse(
       (kurir['idPengguna'] ?? kurir['id_pengguna'] ?? '').toString(),
@@ -46,15 +54,21 @@ class _AdminKurirScreenState extends State<AdminKurirScreen> {
       final paketList = paketRaw
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
+      final paketBelumSelesai = paketList
+          .where((paket) => !_isPaketSelesai(paket))
+          .toList();
       final kurirList = kurirRaw
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
       if (!mounted) return;
       setState(() {
-        _daftarPaket = paketList;
+        _daftarPaket = paketBelumSelesai;
         _daftarKurir = kurirList;
 
-        final resiList = paketList.map(_noResi).whereType<String>().toList();
+        final resiList = paketBelumSelesai
+            .map(_noResi)
+            .whereType<String>()
+            .toList();
         if (!resiList.contains(_selectedResi)) {
           _selectedResi = resiList.isEmpty ? null : resiList.first;
         }
@@ -292,7 +306,7 @@ class _AdminKurirScreenState extends State<AdminKurirScreen> {
           const SizedBox(height: 12),
           if (paketDenganResi.isEmpty)
             const Text(
-              'Belum ada paket untuk ditugaskan.',
+              'Tidak ada paket aktif untuk ditugaskan. Paket yang sudah selesai tidak ditampilkan.',
               style: TextStyle(color: AppColors.textSecondary),
             )
           else

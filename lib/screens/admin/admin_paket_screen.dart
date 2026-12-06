@@ -173,6 +173,43 @@ class _AdminPaketScreenState extends State<AdminPaketScreen> {
     }
   }
 
+  bool _isPaketSelesai(String status) =>
+      status.trim().toLowerCase().contains('selesai');
+
+  Color _warnaLatarStatus(String status) {
+    final normalized = status.trim().toLowerCase();
+    if (_isPaketSelesai(normalized)) return AppColors.badgeGreenBg;
+    if (normalized.contains('diterima pelanggan')) {
+      return const Color(0xFFDCFCE7);
+    }
+    if (normalized.contains('menunggu konfirmasi')) {
+      return const Color(0xFFFFF7ED);
+    }
+    if (normalized.contains('perjalanan') ||
+        normalized.contains('transit') ||
+        normalized.contains('antar')) {
+      return AppColors.badgeBlueBg;
+    }
+    return AppColors.yellowSoft;
+  }
+
+  Color _warnaTeksStatus(String status) {
+    final normalized = status.trim().toLowerCase();
+    if (_isPaketSelesai(normalized)) return AppColors.badgeGreenText;
+    if (normalized.contains('diterima pelanggan')) {
+      return const Color(0xFF15803D);
+    }
+    if (normalized.contains('menunggu konfirmasi')) {
+      return const Color(0xFFC2410C);
+    }
+    if (normalized.contains('perjalanan') ||
+        normalized.contains('transit') ||
+        normalized.contains('antar')) {
+      return AppColors.badgeBlueText;
+    }
+    return AppColors.yellowText;
+  }
+
   Future<void> _showUpdateTransitSheet(String resi) async {
     var selectedTransit = 'DC Surabaya';
     final lokasiTransit = await showModalBottomSheet<String>(
@@ -278,10 +315,6 @@ class _AdminPaketScreenState extends State<AdminPaketScreen> {
                 'Menunggu Penjemputan')
             .toString();
 
-    final isPerjalanan =
-        status.toLowerCase().contains('perjalanan') ||
-        status.toLowerCase().contains('antar');
-
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
@@ -349,7 +382,7 @@ class _AdminPaketScreenState extends State<AdminPaketScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: isPerjalanan ? AppColors.badgeBlueBg : Colors.white,
+              color: _warnaLatarStatus(status),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
@@ -357,23 +390,23 @@ class _AdminPaketScreenState extends State<AdminPaketScreen> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: isPerjalanan
-                    ? AppColors.badgeBlueText
-                    : AppColors.textSecondary,
+                color: _warnaTeksStatus(status),
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: _isSubmitting
-                  ? null
-                  : () => _showUpdateTransitSheet(resi),
-              icon: const Icon(Icons.add_location_alt_outlined, size: 18),
-              label: const Text('Update titik DC'),
+          if (!_isPaketSelesai(status)) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: _isSubmitting
+                    ? null
+                    : () => _showUpdateTransitSheet(resi),
+                icon: const Icon(Icons.add_location_alt_outlined, size: 18),
+                label: const Text('Update titik DC'),
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
