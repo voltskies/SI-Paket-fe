@@ -16,6 +16,7 @@ class _PelangganMainScreenState extends State<PelangganMainScreen> {
   bool _isLoadingPaket = true;
   bool _isLoggedIn = false;
   String _namaUser = 'Pelanggan';
+  int? _idUser;
   String? _paketLoadError;
   String? _konfirmasiSedangDiproses;
 
@@ -37,10 +38,12 @@ class _PelangganMainScreenState extends State<PelangganMainScreen> {
   Future<void> _initPage() async {
     final token = await ApiService.getToken();
     final nama = await ApiService.getNama();
+    final idUser = await ApiService.getUserId();
     if (!mounted) return;
     setState(() {
       _isLoggedIn = token != null && token.isNotEmpty;
       if (nama != null && nama.isNotEmpty) _namaUser = nama;
+      _idUser = idUser;
     });
 
     if (_isLoggedIn) {
@@ -284,7 +287,7 @@ class _PelangganMainScreenState extends State<PelangganMainScreen> {
                     children: [
                       Text(
                         _isLoggedIn
-                            ? 'Halo, $_namaUser'
+                            ? 'Halo, $_namaUser${_idUser == null ? '' : ' (ID: $_idUser)'}'
                             : 'Mode Pelacakan Publik',
                         style: const TextStyle(
                           fontSize: 20,
